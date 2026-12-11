@@ -14,44 +14,32 @@ $$(".main-nav a").forEach((link) => link.addEventListener("click", () => {
   menuToggle.setAttribute("aria-expanded", "false");
 }));
 
-// Console controls are connected to the live 3D screen texture in switch3d.js.
+// Console controls connect to the live screen texture in switch3d.js.
 const powerButton = $("#powerButton");
-const powerButtonText = $("#powerButtonText");
 const systemStatus = $("#systemStatus");
-const statusLed = $("#statusLed");
 
-function powerOn() {
-  if (!window.switchConsole) {
+function powerToggle() {
+  const consoleApi = window.switchConsole;
+  if (!consoleApi) {
     systemStatus.textContent = "3D ENGINE LOADING";
     return;
   }
-  window.switchConsole.turnOn();
+  const state = consoleApi.getState();
+  if (state === "off") consoleApi.turnOn();
+  else if (state !== "boot") consoleApi.turnOff();
 }
-function powerOff() {
-  window.switchConsole?.turnOff();
-  $$(".launcher-tile").forEach((tile) => tile.classList.remove("is-selected"));
-  $("#osSelection").textContent = "SELECT A GAME TO LAUNCH";
-}
-powerButton.addEventListener("click", powerOn);
-$("#powerOffButton")?.addEventListener("click", powerOff);
+powerButton.addEventListener("click", powerToggle);
 
 function selectGame(name) {
-  if (!window.switchConsole) return;
-  if (window.switchConsole.getState() === "off") window.switchConsole.turnOn();
-  window.switchConsole.loadGame(name);
-  $$(".launcher-tile").forEach((tile) => tile.classList.toggle("is-selected", tile.dataset.launch === name));
-  $("#osSelection").textContent = "ON SCREEN: " + name.toUpperCase();
+  const consoleApi = window.switchConsole;
+  if (!consoleApi) return;
+  const state = consoleApi.getState();
+  if (state === "off") consoleApi.turnOn(name);
+  else if (state === "boot") consoleApi.queueGame(name);
+  else consoleApi.loadGame(name);
+  $$(".game-card").forEach((item) => item.classList.toggle("is-selected", item.dataset.game === name));
+  $("#console").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-$$( ".launcher-tile").forEach((tile) => tile.addEventListener("click", () => selectGame(tile.dataset.launch)));
-
-$$(".game-card").forEach((card) => {
-  card.addEventListener("click", () => {
-    const title = card.dataset.game;
-    $$(".game-card").forEach((item) => item.classList.toggle("is-selected", item === card));
-    selectGame(title);
-    $("#console").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-});
 
 // Pixel XO: player X against a lightweight computer opponent.
 const winningLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -122,7 +110,6 @@ function playerMove(index) {
   window.setTimeout(computerMove, 420);
 }
 tttCells.forEach((cell) => cell.addEventListener("click", () => playerMove(Number(cell.dataset.cell))));
-$(".ttt-card")?.addEventListener("dblclick", () => window.switchConsole?.openMiniGame("xo"));
 $("#tttReset").addEventListener("click", () => {
   board = Array(9).fill("");
   tttLocked = false;
@@ -201,7 +188,6 @@ function resetMemory() {
   updateMemoryStats();
   renderMemory();
 }
-$(".memory-card")?.addEventListener("dblclick", () => window.switchConsole?.openMiniGame("memory"));
 $("#memoryReset").addEventListener("click", resetMemory);
 resetMemory();
 
@@ -240,7 +226,6 @@ function startReaction() {
     reactionButton.innerHTML = "TAP NOW! <span>⚡</span>";
   }, 1600 + Math.random() * 2600);
 }
-$(".reaction-card")?.addEventListener("dblclick", () => window.switchConsole?.openMiniGame("reflex"));
 reactionButton.addEventListener("click", () => {
   if (reactionMode === "idle" || reactionMode === "result") {
     startReaction();
