@@ -27,6 +27,7 @@ const systemStatus = $("#systemStatus");
 const statusLed = $("#statusLed");
 const osClock = $("#osClock");
 let consoleState = "off";
+let queuedGame = null;
 let bootTimer = null;
 let clockTimer = null;
 
@@ -60,6 +61,7 @@ function powerOn() {
     updateClock();
     window.clearInterval(clockTimer);
     clockTimer = window.setInterval(updateClock, 30000);
+    if (queuedGame) { const nextGame = queuedGame; queuedGame = null; selectGame(nextGame); }
     bootPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, 2250);
 }
@@ -82,6 +84,7 @@ powerOffButton.addEventListener("click", powerOff);
 
 function selectGame(name) {
   if (consoleState !== "on") {
+    queuedGame = name;
     powerOn();
     return;
   }
