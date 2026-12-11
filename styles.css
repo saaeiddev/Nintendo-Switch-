@@ -313,7 +313,7 @@ a { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
 
 .model-stage { perspective: 1100px; }
-.switch-scene { position: absolute; z-index: 2; inset: 0; touch-action: pan-y; cursor: grab; }
+.switch-scene { position: absolute; z-index: 2; inset: 0; touch-action: none; cursor: grab; }
 .switch-scene:active { cursor: grabbing; }
 .switch-scene canvas { width: 100%; height: 100%; display: block; outline: none; }
 .scene-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #aeb8ca; font: 9px var(--mono); letter-spacing: .14em; }
@@ -326,6 +326,6 @@ a { color: inherit; text-decoration: none; }
 .button-power:disabled { opacity: .65; cursor: wait; transform: none; }
 @media (max-width: 720px) {
   .device-feedback { align-items: flex-start; flex-direction: column; }
-  .switch-scene { touch-action: pan-y; }
+  .switch-scene { touch-action: none; }
   .model-stage { height: clamp(330px, 94vw, 460px); }
 }
