@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script type="module" src="switch3d.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -68,20 +69,13 @@
           <div class="model-topline"><span><i class="live-dot"></i> 3D MODEL VIEWER</span><span class="mono">360° / INTERACTIVE</span></div>
           <div class="model-stage">
             <div class="stage-grid" aria-hidden="true"></div>
-            <div class="stage-ring ring-one" aria-hidden="true"></div>
-            <div class="stage-ring ring-two" aria-hidden="true"></div>
             <div class="stage-glow" aria-hidden="true"></div>
+            <div id="switchScene" class="switch-scene" role="application" aria-label="Interactive Nintendo Switch console">
+              <div class="scene-loading"><span class="loading-ring"></span><span>PREPARING 3D CONSOLE...</span></div>
+            </div>
             <div class="stage-corner corner-tl">N / 01</div>
-            <div class="stage-corner corner-br">SWITCH SERIES</div>
-            <div class="drag-hint"><span class="drag-icon">✥</span> DRAG TO ROTATE</div>
-            <iframe
-              class="switch-model"
-              title="Interactive 3D Nintendo Switch model by eltayerkebulan"
-              src="https://sketchfab.com/models/433f1c9eb2a14c9da8c5835e4f35714e/embed?autostart=1&amp;preload=1&amp;ui_infos=0&amp;ui_controls=1&amp;ui_watermark=0&amp;transparent=1&amp;ui_hint=0&amp;dnt=1"
-              allow="autoplay; fullscreen; xr-spatial-tracking"
-              allowfullscreen
-              loading="lazy">
-            </iframe>
+            <div class="stage-corner corner-br">LIVE 3D / TOUCH DISPLAY</div>
+            <div class="drag-hint"><span class="drag-icon">✥</span> DRAG TO ROTATE · TAP SCREEN TO PLAY</div>
           </div>
           <div class="model-caption">
             <span>ORIGINAL CONSOLE · RED / BLUE JOY-CON</span>
@@ -94,7 +88,7 @@
             <div class="control-label"><span class="live-dot"></span> SYSTEM CONTROL</div>
             <div class="power-orb" aria-hidden="true"><span>⏻</span></div>
             <h3>Wake up<br>the console.</h3>
-            <p>Tap the power switch to start the boot sequence and reveal the home interface.</p>
+            <p>Power on the console. The home menu and mini-games will appear directly on its 3D display.</p>
             <button class="button button-power" id="powerButton" aria-pressed="false">
               <span class="power-symbol">⏻</span><span id="powerButtonText">POWER ON</span><span class="button-arrow">↗</span>
             </button>
@@ -110,27 +104,8 @@
         </aside>
       </div>
 
-      <div class="boot-panel" id="bootPanel" hidden aria-live="polite">
-        <div class="boot-screen" id="bootScreen">
-          <div class="boot-brand"><span class="boot-mark">N</span><span>NINTENDO <b>SWITCH</b></span></div>
-          <div class="boot-progress"><span id="bootProgress"></span></div>
-          <div class="boot-message" id="bootMessage">INITIALIZING SYSTEM...</div>
-        </div>
-        <div class="os-screen" id="osScreen" hidden>
-          <div class="os-topbar">
-            <div class="os-user"><span class="user-avatar">P1</span><span><b>PLAYER ONE</b><small>READY TO PLAY</small></span></div>
-            <div class="os-clock"><span id="osClock">--:--</span><span class="wifi-icon">◖</span><span class="battery-icon">▰</span></div>
-          </div>
-          <div class="os-welcome"><div><span class="eyebrow">HOME MENU / PLAYER 01</span><h3>What are we<br><em>playing today?</em></h3></div><div class="os-spark">✳</div></div>
-          <div class="os-launcher">
-            <button class="launcher-tile launcher-red" data-launch="Mario Kart 8 Deluxe"><span>🏁</span><b>Mario Kart 8</b><small>RACING</small></button>
-            <button class="launcher-tile launcher-green" data-launch="The Legend of Zelda: Tears of the Kingdom"><span>🗡️</span><b>Zelda</b><small>ADVENTURE</small></button>
-            <button class="launcher-tile launcher-blue" data-launch="Super Mario Odyssey"><span>🧢</span><b>Mario Odyssey</b><small>PLATFORMER</small></button>
-            <button class="launcher-tile launcher-purple" data-launch="Animal Crossing: New Horizons"><span>🌴</span><b>Animal Crossing</b><small>SIMULATION</small></button>
-          </div>
-          <div class="os-bottom"><span id="osSelection">SELECT A GAME TO LAUNCH</span><button id="powerOffButton" class="text-button">POWER OFF <span>⏻</span></button></div>
-        </div>
-      </div>
+      <div class="device-feedback" aria-live="polite"><span>TOUCH THE CONSOLE DISPLAY TO NAVIGATE</span><span>3D SCREEN / LIVE INTERACTION</span></div>
+      <div class="model-credit">Interactive 3D hardware and live screen renderer · custom-built for SWITCH/VERSE</div>
       <div class="model-credit">3D asset: <a href="https://sketchfab.com/3d-models/nintendo-switch-console-433f1c9eb2a14c9da8c5835e4f35714e" target="_blank" rel="noreferrer">Nintendo Switch Console by eltayerkebulan</a> · CC BY 4.0</div>
     </section>
 
