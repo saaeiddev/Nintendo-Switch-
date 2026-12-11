@@ -14,92 +14,42 @@ $$(".main-nav a").forEach((link) => link.addEventListener("click", () => {
   menuToggle.setAttribute("aria-expanded", "false");
 }));
 
-// Console power sequence and home interface.
+// Console controls are connected to the live 3D screen texture in switch3d.js.
 const powerButton = $("#powerButton");
 const powerButtonText = $("#powerButtonText");
-const powerOffButton = $("#powerOffButton");
-const bootPanel = $("#bootPanel");
-const bootScreen = $("#bootScreen");
-const osScreen = $("#osScreen");
-const bootProgress = $("#bootProgress");
-const bootMessage = $("#bootMessage");
 const systemStatus = $("#systemStatus");
 const statusLed = $("#statusLed");
-const osClock = $("#osClock");
-let consoleState = "off";
-let queuedGame = null;
-let bootTimer = null;
-let clockTimer = null;
-
-function updateClock() {
-  osClock.textContent = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date());
-}
 
 function powerOn() {
-  if (consoleState === "booting") return;
-  if (consoleState === "on") return;
-  consoleState = "booting";
-  powerButton.disabled = true;
-  powerButton.setAttribute("aria-pressed", "true");
-  powerButtonText.textContent = "BOOTING...";
-  systemStatus.textContent = "INITIALIZING SYSTEM";
-  statusLed.classList.add("is-on");
-  bootPanel.hidden = false;
-  bootScreen.hidden = false;
-  osScreen.hidden = true;
-  bootProgress.style.width = "0";
-  bootMessage.textContent = "INITIALIZING SYSTEM...";
-  window.clearTimeout(bootTimer);
-  requestAnimationFrame(() => { bootProgress.style.width = "100%"; });
-  bootTimer = window.setTimeout(() => {
-    consoleState = "on";
-    bootScreen.hidden = true;
-    osScreen.hidden = false;
-    powerButton.disabled = false;
-    powerButtonText.textContent = "SYSTEM ONLINE";
-    systemStatus.textContent = "SYSTEM ONLINE";
-    updateClock();
-    window.clearInterval(clockTimer);
-    clockTimer = window.setInterval(updateClock, 30000);
-    if (queuedGame) { const nextGame = queuedGame; queuedGame = null; selectGame(nextGame); }
-    bootPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, 2250);
+  if (!window.switchConsole) {
+    systemStatus.textContent = "3D ENGINE LOADING";
+    return;
+  }
+  window.switchConsole.turnOn();
 }
 function powerOff() {
-  window.clearTimeout(bootTimer);
-  window.clearInterval(clockTimer);
-  consoleState = "off";
-  powerButton.disabled = false;
-  powerButton.setAttribute("aria-pressed", "false");
-  powerButtonText.textContent = "POWER ON";
-  systemStatus.textContent = "SYSTEM OFFLINE";
-  statusLed.classList.remove("is-on");
-  bootPanel.hidden = true;
-  bootProgress.style.width = "0";
+  window.switchConsole?.turnOff();
   $$(".launcher-tile").forEach((tile) => tile.classList.remove("is-selected"));
   $("#osSelection").textContent = "SELECT A GAME TO LAUNCH";
 }
 powerButton.addEventListener("click", powerOn);
-powerOffButton.addEventListener("click", powerOff);
+$("#powerOffButton")?.addEventListener("click", powerOff);
 
 function selectGame(name) {
-  if (consoleState !== "on") {
-    queuedGame = name;
-    powerOn();
-    return;
-  }
+  if (!window.switchConsole) return;
+  if (window.switchConsole.getState() === "off") window.switchConsole.turnOn();
+  window.switchConsole.loadGame(name);
   $$(".launcher-tile").forEach((tile) => tile.classList.toggle("is-selected", tile.dataset.launch === name));
-  $("#osSelection").textContent = "READY TO PLAY: " + name.toUpperCase();
+  $("#osSelection").textContent = "ON SCREEN: " + name.toUpperCase();
 }
-$$(".launcher-tile").forEach((tile) => tile.addEventListener("click", () => selectGame(tile.dataset.launch)));
+$$( ".launcher-tile").forEach((tile) => tile.addEventListener("click", () => selectGame(tile.dataset.launch)));
 
 $$(".game-card").forEach((card) => {
   card.addEventListener("click", () => {
     const title = card.dataset.game;
     $$(".game-card").forEach((item) => item.classList.toggle("is-selected", item === card));
     selectGame(title);
-    if (consoleState === "on") $("#bootPanel").scrollIntoView({ behavior: "smooth", block: "center" });
-    else $("#console").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#console").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
 
@@ -172,6 +122,7 @@ function playerMove(index) {
   window.setTimeout(computerMove, 420);
 }
 tttCells.forEach((cell) => cell.addEventListener("click", () => playerMove(Number(cell.dataset.cell))));
+$(".ttt-card")?.addEventListener("dblclick", () => window.switchConsole?.openMiniGame("xo"));
 $("#tttReset").addEventListener("click", () => {
   board = Array(9).fill("");
   tttLocked = false;
@@ -250,6 +201,7 @@ function resetMemory() {
   updateMemoryStats();
   renderMemory();
 }
+$(".memory-card")?.addEventListener("dblclick", () => window.switchConsole?.openMiniGame("memory"));
 $("#memoryReset").addEventListener("click", resetMemory);
 resetMemory();
 
@@ -288,6 +240,7 @@ function startReaction() {
     reactionButton.innerHTML = "TAP NOW! <span>⚡</span>";
   }, 1600 + Math.random() * 2600);
 }
+$(".reaction-card")?.addEventListener("dblclick", () => window.switchConsole?.openMiniGame("reflex"));
 reactionButton.addEventListener("click", () => {
   if (reactionMode === "idle" || reactionMode === "result") {
     startReaction();
