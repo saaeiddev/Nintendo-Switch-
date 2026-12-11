@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a12">
+  <meta name="description" content="An interactive Nintendo Switch-inspired 3D gaming experience by AMIR SAEID DEHGHAN.">
+  <title>SWITCH/VERSE — Enter Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Switch Verse home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span>SWITCH<span class="brand-slash">/</span>VERSE</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#console">Console</a>
+      <a href="#library">Game library</a>
+      <a href="#arcade">Mini games</a>
+    </nav>
+    <a class="header-cta" href="#console">Start experience <span>↗</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero page-wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> INTERACTIVE CONSOLE EXPERIENCE <span class="eyebrow-index">NO. 001</span></div>
+        <h1>PRESS START.<br><span>ENTER PLAY.</span></h1>
+        <p>A little world built around one iconic console. Explore the device, boot the system, discover legendary adventures and play a few quick games.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#console">Explore the console <span>↓</span></a>
+          <div class="hero-note"><span class="note-icon">✳</span><span>Made for curious<br>players everywhere</span></div>
+        </div>
+      </div>
+      <div class="hero-side" aria-hidden="true">
+        <div class="side-orbit orbit-a"></div>
+        <div class="side-orbit orbit-b"></div>
+        <div class="side-cross">+</div>
+        <div class="side-number">01<span>/</span>03</div>
+        <div class="side-caption">PLAY<br>WITHOUT<br>LIMITS</div>
+      </div>
+      <div class="hero-bottomline"><span>DESIGNED TO PLAY</span><span>SCROLL TO EXPLORE <b>↓</b></span></div>
+    </section>
+
+    <section class="console-section page-wrap" id="console">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow"><span class="section-index">01</span> THE HARDWARE</div>
+          <h2>Meet your <span>next adventure.</span></h2>
+        </div>
+        <p class="section-aside">A closer look at the console.<br>Drag to inspect it in 3D.</p>
+      </div>
+
+      <div class="console-layout">
+        <div class="model-column">
+          <div class="model-topline"><span><i class="live-dot"></i> 3D MODEL VIEWER</span><span class="mono">360° / INTERACTIVE</span></div>
+          <div class="model-stage">
+            <div class="stage-grid" aria-hidden="true"></div>
+            <div class="stage-ring ring-one" aria-hidden="true"></div>
+            <div class="stage-ring ring-two" aria-hidden="true"></div>
+            <div class="stage-glow" aria-hidden="true"></div>
+            <div class="stage-corner corner-tl">N / 01</div>
+            <div class="stage-corner corner-br">SWITCH SERIES</div>
+            <div class="drag-hint"><span class="drag-icon">✥</span> DRAG TO ROTATE</div>
+            <iframe
+              class="switch-model"
+              title="Interactive 3D Nintendo Switch model by eltayerkebulan"
+              src="https://sketchfab.com/models/433f1c9eb2a14c9da8c5835e4f35714e/embed?autostart=1&amp;preload=1&amp;ui_infos=0&amp;ui_controls=1&amp;ui_watermark=0&amp;transparent=1&amp;ui_hint=0&amp;dnt=1"
+              allow="autoplay; fullscreen; xr-spatial-tracking"
+              allowfullscreen
+              loading="lazy">
+            </iframe>
+          </div>
+          <div class="model-caption">
+            <span>ORIGINAL CONSOLE · RED / BLUE JOY-CON</span>
+            <span>MODEL BY ELTAYERKEBULAN ↗</span>
+          </div>
+        </div>
+
+        <aside class="console-controls">
+          <div class="control-card">
+            <div class="control-label"><span class="live-dot"></span> SYSTEM CONTROL</div>
+            <div class="power-orb" aria-hidden="true"><span>⏻</span></div>
+            <h3>Wake up<br>the console.</h3>
+            <p>Tap the power switch to start the boot sequence and reveal the home interface.</p>
+            <button class="button button-power" id="powerButton" aria-pressed="false">
+              <span class="power-symbol">⏻</span><span id="powerButtonText">POWER ON</span><span class="button-arrow">↗</span>
+            </button>
+            <div class="system-status"><span class="status-led" id="statusLed"></span><span id="systemStatus" aria-live="polite">SYSTEM OFFLINE</span><span class="mono">V. 1.0</span></div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-title">QUICK SPECS <span>↘</span></div>
+            <div class="spec-row"><span>DISPLAY</span><b>HD TOUCHSCREEN</b></div>
+            <div class="spec-row"><span>PLAY MODES</span><b>TV · TABLETOP · HANDHELD</b></div>
+            <div class="spec-row"><span>CONTROLLERS</span><b>DETACHABLE JOY-CON</b></div>
+            <div class="spec-row"><span>MOOD</span><b>ALWAYS GAME TIME</b></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="boot-panel" id="bootPanel" hidden aria-live="polite">
+        <div class="boot-screen" id="bootScreen">
+          <div class="boot-brand"><span class="boot-mark">N</span><span>NINTENDO <b>SWITCH</b></span></div>
+          <div class="boot-progress"><span id="bootProgress"></span></div>
+          <div class="boot-message" id="bootMessage">INITIALIZING SYSTEM...</div>
+        </div>
+        <div class="os-screen" id="osScreen" hidden>
+          <div class="os-topbar">
+            <div class="os-user"><span class="user-avatar">P1</span><span><b>PLAYER ONE</b><small>READY TO PLAY</small></span></div>
+            <div class="os-clock"><span id="osClock">--:--</span><span class="wifi-icon">◖</span><span class="battery-icon">▰</span></div>
+          </div>
+          <div class="os-welcome"><div><span class="eyebrow">HOME MENU / PLAYER 01</span><h3>What are we<br><em>playing today?</em></h3></div><div class="os-spark">✳</div></div>
+          <div class="os-launcher">
+            <button class="launcher-tile launcher-red" data-launch="Mario Kart 8 Deluxe"><span>🏁</span><b>Mario Kart 8</b><small>RACING</small></button>
+            <button class="launcher-tile launcher-green" data-launch="The Legend of Zelda: Tears of the Kingdom"><span>🗡️</span><b>Zelda</b><small>ADVENTURE</small></button>
+            <button class="launcher-tile launcher-blue" data-launch="Super Mario Odyssey"><span>🧢</span><b>Mario Odyssey</b><small>PLATFORMER</small></button>
+            <button class="launcher-tile launcher-purple" data-launch="Animal Crossing: New Horizons"><span>🌴</span><b>Animal Crossing</b><small>SIMULATION</small></button>
+          </div>
+          <div class="os-bottom"><span id="osSelection">SELECT A GAME TO LAUNCH</span><button id="powerOffButton" class="text-button">POWER OFF <span>⏻</span></button></div>
+        </div>
+      </div>
+      <div class="model-credit">3D asset: <a href="https://sketchfab.com/3d-models/nintendo-switch-console-433f1c9eb2a14c9da8c5835e4f35714e" target="_blank" rel="noreferrer">Nintendo Switch Console by eltayerkebulan</a> · CC BY 4.0</div>
+    </section>
+
+    <section class="library-section page-wrap" id="library">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow"><span class="section-index">02</span> THE COLLECTION</div>
+          <h2>Choose your <span>world.</span></h2>
+        </div>
+        <p class="section-aside">A few fan-favourite worlds.<br>Pick one to load it into your session.</p>
+      </div>
+      <div class="game-grid">
+        <button class="game-card game-mario" data-game="Mario Kart 8 Deluxe" data-genre="RACING · MULTIPLAYER">
+          <span class="game-card-top"><span>01 / RACE</span><span class="game-star">✳</span></span>
+          <span class="game-art art-race"><i class="art-sun"></i><b>🏎️</b><i class="art-track"></i></span>
+          <span class="game-card-title">Mario Kart 8 Deluxe</span><span class="game-card-meta">RACING · MULTIPLAYER <span>↗</span></span>
+        </button>
+        <button class="game-card game-zelda" data-game="The Legend of Zelda: Tears of the Kingdom" data-genre="ADVENTURE · OPEN WORLD">
+          <span class="game-card-top"><span>02 / EXPLORE</span><span class="game-star">✳</span></span>
+          <span class="game-art art-zelda"><i class="art-sun"></i><b>🗡️</b><i class="art-mountain"></i></span>
+          <span class="game-card-title">Zelda: Tears of the Kingdom</span><span class="game-card-meta">ADVENTURE · OPEN WORLD <span>↗</span></span>
+        </button>
+        <button class="game-card game-odyssey" data-game="Super Mario Odyssey" data-genre="PLATFORMER · ADVENTURE">
+          <span class="game-card-top"><span>03 / DISCOVER</span><span class="game-star">✳</span></span>
+          <span class="game-art art-odyssey"><i class="art-orbit"></i><b>🧢</b><i class="art-cloud"></i></span>
+          <span class="game-card-title">Super Mario Odyssey</span><span class="game-card-meta">PLATFORMER · ADVENTURE <span>↗</span></span>
+        </button>
+        <button class="game-card game-animal" data-game="Animal Crossing: New Horizons" data-genre="LIFE SIM · COZY">
+          <span class="game-card-top"><span>04 / UNWIND</span><span class="game-star">✳</span></span>
+          <span class="game-art art-animal"><i class="art-moon"></i><b>🌴</b><i class="art-water"></i></span>
+          <span class="game-card-title">Animal Crossing: New Horizons</span><span class="game-card-meta">LIFE SIM · COZY <span>↗</span></span>
+        </button>
+        <button class="game-card game-smash" data-game="Super Smash Bros. Ultimate" data-genre="FIGHTING · PARTY">
+          <span class="game-card-top"><span>05 / COMPETE</span><span class="game-star">✳</span></span>
+          <span class="game-art art-smash"><i class="art-burst"></i><b>⚡</b><i class="art-ring"></i></span>
+          <span class="game-card-title">Super Smash Bros. Ultimate</span><span class="game-card-meta">FIGHTING · PARTY <span>↗</span></span>
+        </button>
+        <button class="game-card game-pokemon" data-game="Pokémon Scarlet & Violet" data-genre="RPG · COLLECTION">
+          <span class="game-card-top"><span>06 / COLLECT</span><span class="game-star">✳</span></span>
+          <span class="game-art art-pokemon"><i class="art-pokeball"></i><b>⚡</b><i class="art-spark"></i></span>
+          <span class="game-card-title">Pokémon Scarlet &amp; Violet</span><span class="game-card-meta">RPG · COLLECTION <span>↗</span></span>
+        </button>
+      </div>
+      <div class="library-foot"><span>THE LIBRARY IS ALWAYS GROWING</span><span>06 TITLES / MANY MORE WORLDS</span></div>
+    </section>
+
+    <section class="arcade-section page-wrap" id="arcade">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow"><span class="section-index">03</span> THE ARCADE</div>
+          <h2>Small games.<br><span>Big energy.</span></h2>
+        </div>
+        <p class="section-aside">No downloads. No waiting.<br>Just a quick play break.</p>
+      </div>
+      <div class="arcade-grid">
+        <article class="mini-card ttt-card">
+          <div class="mini-head"><span class="mini-number">MINI GAME / 01</span><span class="mini-tag">STRATEGY</span></div>
+          <h3>Pixel <em>XO</em></h3>
+          <p>Can you outsmart the console? You play X. The system plays O.</p>
+          <div class="ttt-board" id="tttBoard" aria-label="Tic tac toe board">
+            <button class="ttt-cell" data-cell="0" aria-label="Cell 1"></button><button class="ttt-cell" data-cell="1" aria-label="Cell 2"></button><button class="ttt-cell" data-cell="2" aria-label="Cell 3"></button>
+            <button class="ttt-cell" data-cell="3" aria-label="Cell 4"></button><button class="ttt-cell" data-cell="4" aria-label="Cell 5"></button><button class="ttt-cell" data-cell="5" aria-label="Cell 6"></button>
+            <button class="ttt-cell" data-cell="6" aria-label="Cell 7"></button><button class="ttt-cell" data-cell="7" aria-label="Cell 8"></button><button class="ttt-cell" data-cell="8" aria-label="Cell 9"></button>
+          </div>
+          <div class="mini-footer"><span id="tttStatus" aria-live="polite">YOUR TURN · X</span><button class="mini-reset" id="tttReset">RESET ↻</button></div>
+        </article>
+
+        <article class="mini-card memory-card">
+          <div class="mini-head"><span class="mini-number">MINI GAME / 02</span><span class="mini-tag">MEMORY</span></div>
+          <h3>Memory <em>match</em></h3>
+          <p>Flip the tiles. Find all six pairs in as few moves as possible.</p>
+          <div class="memory-stats"><span>MOVES <b id="memoryMoves">0</b></span><span>PAIRS <b id="memoryPairs">0 / 6</b></span></div>
+          <div class="memory-board" id="memoryBoard" aria-label="Memory matching game"></div>
+          <div class="mini-footer"><span id="memoryStatus" aria-live="polite">FIND THE MATCHES</span><button class="mini-reset" id="memoryReset">SHUFFLE ↻</button></div>
+        </article>
+
+        <article class="mini-card reaction-card">
+          <div class="mini-head"><span class="mini-number">MINI GAME / 03</span><span class="mini-tag">REFLEX</span></div>
+          <h3>Joy-Con <em>reflex</em></h3>
+          <p>Wait for the green signal, then hit the button as fast as you can.</p>
+          <div class="reaction-zone" id="reactionZone">
+            <div class="reaction-orbit"></div><div class="reaction-symbol" id="reactionSymbol">✳</div>
+            <div class="reaction-state" id="reactionState">READY?</div>
+          </div>
+          <button class="reaction-button" id="reactionButton">START TEST <span>↗</span></button>
+          <div class="mini-footer"><span id="reactionStatus" aria-live="polite">BEST TIME <b id="bestTime">—</b></span><span class="mini-reset">ONE TRY AT A TIME</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing page-wrap">
+      <div class="closing-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="eyebrow"><span class="live-dot"></span> GAME OVER? NOT EVEN CLOSE.</div>
+      <h2>Thanks for<br><em>playing.</em></h2>
+      <a href="#top" class="back-top">BACK TO TOP <span>↑</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer page-wrap">
+    <div class="footer-top"><span>AN INTERACTIVE GAMING CONCEPT</span><span>BUILT FOR THE LOVE OF PLAY</span></div>
+    <div class="footer-name">AMIR SAEID DEHGHAN</div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> AMIR SAEID DEHGHAN</span>
+      <span>UNOFFICIAL FAN-MADE EXPERIENCE. NINTENDO SWITCH IS A TRADEMARK OF NINTENDO.</span>
+      <a href="#top">↑ TOP</a>
+    </div>
+  </footer>
+</body>
+</html>
