@@ -160,7 +160,7 @@ addTextBadge(device, "X", 3.34, -0.08, 0.28);
 addTextBadge(device, "Y", 3.56, -0.30, 0.28);
 
 addButton(device, -2.52, -0.83, 0.26, 0.075, buttonMat, 0.04);
-addButton(device, 2.52, -0.83, 0.075, buttonMat, 0.04);
+addButton(device, 2.52, -0.83, 0.26, 0.075, buttonMat, 0.04);
 addButton(device, -2.65, 1.47, 0.25, 0.05, buttonMat, 0.035);
 addButton(device, 2.65, 1.47, 0.25, 0.05, buttonMat, 0.035);
 addButton(device, 0, 1.47, 0.25, 0.04, railDetails, 0.035);
@@ -216,6 +216,7 @@ let reactionStart = 0;
 let reactionTimer = null;
 let reactionBest = null;
 let selectedLauncher = 0;
+let queuedTitle = null;
 
 function rounded(c, x, y, w, h, r, fill, stroke = null) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
@@ -385,8 +386,13 @@ function openMiniGame(type) {
   }
   drawScreen();
 }
-function turnOn() {
-  if (screenMode === "boot" || screenMode === "home" || screenMode === "title" || screenMode === "mini") return;
+function turnOn(gameName = null) {
+  if (screenMode === "boot") { if (gameName) queuedTitle = gameName; return; }
+  if (screenMode === "home" || screenMode === "title" || screenMode === "mini") {
+    if (gameName) loadGame(gameName);
+    return;
+  }
+  queuedTitle = gameName;
   screenMode = "boot";
   powerButton.disabled = true;
   powerButton.setAttribute("aria-pressed", "true");
@@ -398,13 +404,19 @@ function turnOn() {
     if (screenMode !== "boot") return;
     screenMode = "home";
     powerButton.disabled = false;
-    powerButtonText.textContent = "SYSTEM ONLINE";
+    powerButtonText.textContent = "POWER OFF";
     systemStatus.textContent = "SYSTEM ONLINE";
     drawScreen();
+    if (queuedTitle) {
+      const nextTitle = queuedTitle;
+      queuedTitle = null;
+      loadGame(nextTitle);
+    }
   }, 1250);
 }
 function turnOff() {
   clearTimeout(reactionTimer);
+  queuedTitle = null;
   screenMode = "off";
   powerButton.disabled = false;
   powerButton.setAttribute("aria-pressed", "false");
@@ -413,7 +425,8 @@ function turnOff() {
   statusLed.classList.remove("is-on");
   drawScreen();
 }
-window.switchConsole = { turnOn, turnOff, loadGame, openMiniGame, getState: () => screenMode };
+function queueGame(name) { if (screenMode === "boot") queuedTitle = name; else loadGame(name); }
+window.switchConsole = { turnOn, turnOff, loadGame, openMiniGame, queueGame, getState: () => screenMode };
 
 function hitScreen(u, v) {
   const x = u * screenCanvas.width;
