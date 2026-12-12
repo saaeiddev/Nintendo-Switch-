@@ -50,10 +50,10 @@ const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture, toneMap
 let screenMesh = null;
 let modelLoaded = false;
 
-// High-quality Nintendo Switch OLED GLB model by rtql8d (CC BY 4.0).
+// High-quality Nintendo Switch model by gabrieljuan0322 (CC BY 4.0).
 const modelLoader = new GLTFLoader();
 modelLoader.setCrossOrigin("anonymous");
-modelLoader.load("https://sceneview.github.io/models/platforms/nintendo_switch_oled.glb", (gltf) => {
+modelLoader.load("https://raw.githubusercontent.com/chunchen0118/NEXT_ThreeJs/c8e30357c29aa037ca41e992a064bf383f84da94/model/TV_Game/nintendo_switch/scene.gltf", (gltf) => {
   const model = gltf.scene;
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
@@ -65,18 +65,36 @@ modelLoader.load("https://sceneview.github.io/models/platforms/nintendo_switch_o
   }
   model.position.sub(center);
   modelPose.scale.setScalar(6.55 / size.x);
-  modelPose.add(model);
 
-  // A separate canvas plane keeps the original GLB intact while making the display interactive.
-  screenMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(size.x * 0.76, size.z * 0.76),
-    screenMaterial
-  );
-  screenMesh.name = "Live Interactive Console Display";
-  screenMesh.rotation.x = -Math.PI / 2;
-  screenMesh.position.set(0, bounds.max.y - center.y + 0.004, 0);
-  screenMesh.renderOrder = 3;
-  modelPose.add(screenMesh);
+  // The original model has a dedicated screen_19 mesh. Map the live canvas onto that real surface.
+  const glassMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.10,
+    roughness: 0.12, metalness: 0, clearcoat: 1,
+    clearcoatRoughness: 0.08, depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  model.traverse((node) => {
+    if (node.name === "screen_19") {
+      node.traverse((part) => {
+        if (part.isMesh) {
+          part.material = screenMaterial;
+          part.name = "Live Interactive Console Display";
+          part.renderOrder = 3;
+          screenMesh = part;
+        }
+      });
+    } else if (node.name === "Cube screen.001_20") {
+      node.traverse((part) => {
+        if (part.isMesh) { part.material = glassMaterial; part.renderOrder = 4; }
+      });
+    }
+  });
+  if (!screenMesh) {
+    console.error("The Switch model does not contain its expected screen_19 mesh.");
+    systemStatus.textContent = "DISPLAY MESH NOT FOUND";
+    return;
+  }
+  modelPose.add(model);
 
   modelLoaded = true;
   const label = stage.querySelector(".scene-loading span:last-child");
