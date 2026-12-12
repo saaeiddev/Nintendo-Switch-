@@ -44,7 +44,7 @@ scene.add(warmLight);
 const device = new THREE.Group();
 scene.add(device);
 const modelPose = new THREE.Group();
-modelPose.rotation.set(1.10, 0, 0);
+modelPose.rotation.set(0.16, 0, 0);
 device.add(modelPose);
 const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false, side: THREE.DoubleSide });
 let screenMesh = null;
