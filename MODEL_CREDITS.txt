@@ -1,10 +1,13 @@
-3D MODEL ATTRIBUTION
+MODEL ATTRIBUTION — NINTENDO SWITCH
 
-Model: Nintendo Switch OLED
-Author: rtql8d
-Original source: https://sketchfab.com/3d-models/nintendo-switch-oled-model-9b8721e10a4f4a689fc4f72cdcee4b01
-Model catalog / credit record: https://sceneview.github.io/credits.html
+Title: Nintendo Switch
+Author: gabrieljuan0322
+Author profile: https://sketchfab.com/gabrieljuan0322
+Original model page: https://sketchfab.com/3d-models/nintendo-switch-b94e6a6a8c564fee81c2d794da6c5712
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 License text: https://creativecommons.org/licenses/by/4.0/
 
-The model is loaded from the public SceneView model asset host. It remains attributed to its original author and is not covered by this website's own code license.
+Required attribution:
+This work is based on "Nintendo Switch" (https://sketchfab.com/3d-models/nintendo-switch-b94e6a6a8c564fee81c2d794da6c5712) by gabrieljuan0322 (https://sketchfab.com/gabrieljuan0322) licensed under CC BY 4.0.
+
+The original GLTF model is loaded from its public GitHub asset repository. The interactive display texture and website integration are project code by AMIR SAEID DEHGHAN.
