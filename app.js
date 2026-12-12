@@ -18,28 +18,39 @@ $$(".main-nav a").forEach((link) => link.addEventListener("click", () => {
 const powerButton = $("#powerButton");
 const systemStatus = $("#systemStatus");
 
+function withConsoleApi(action) {
+  let attempts = 0;
+  const run = () => {
+    const consoleApi = window.switchConsole;
+    if (consoleApi) { action(consoleApi); return; }
+    systemStatus.textContent = "LOADING 3D ENGINE";
+    if (attempts++ < 40) window.setTimeout(run, 150);
+    else systemStatus.textContent = "3D ENGINE UNAVAILABLE";
+  };
+  run();
+}
 function powerToggle() {
-  const consoleApi = window.switchConsole;
-  if (!consoleApi) {
-    systemStatus.textContent = "3D ENGINE LOADING";
-    return;
-  }
-  const state = consoleApi.getState();
-  if (state === "off") consoleApi.turnOn();
-  else if (state !== "boot") consoleApi.turnOff();
+  withConsoleApi((consoleApi) => {
+    const state = consoleApi.getState();
+    if (state === "off") consoleApi.turnOn();
+    else if (state !== "boot") consoleApi.turnOff();
+  });
 }
 powerButton.addEventListener("click", powerToggle);
 
 function selectGame(name) {
-  const consoleApi = window.switchConsole;
-  if (!consoleApi) return;
-  const state = consoleApi.getState();
-  if (state === "off") consoleApi.turnOn(name);
-  else if (state === "boot") consoleApi.queueGame(name);
-  else consoleApi.loadGame(name);
-  $$(".game-card").forEach((item) => item.classList.toggle("is-selected", item.dataset.game === name));
+  withConsoleApi((consoleApi) => {
+    const state = consoleApi.getState();
+    if (state === "off") consoleApi.turnOn(name);
+    else if (state === "boot") consoleApi.queueGame(name);
+    else consoleApi.loadGame(name);
+    $$(".game-card").forEach((item) => item.classList.toggle("is-selected", item.dataset.game === name));
+  });
   $("#console").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+document.querySelectorAll(".game-card").forEach((card) => {
+  card.addEventListener("click", () => selectGame(card.dataset.game));
+});
 
 // Pixel XO: player X against a lightweight computer opponent.
 const winningLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -249,7 +260,5 @@ reactionButton.addEventListener("click", () => {
 });
 
 window.addEventListener("beforeunload", () => {
-  window.clearTimeout(bootTimer);
   window.clearTimeout(reactionTimeout);
-  window.clearInterval(clockTimer);
 });

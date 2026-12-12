@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/loaders/GLTFLoader.js";
 
 const stage = document.getElementById("switchScene");
 const powerButton = document.getElementById("powerButton");
@@ -42,152 +43,52 @@ scene.add(warmLight);
 
 const device = new THREE.Group();
 scene.add(device);
+const modelPose = new THREE.Group();
+modelPose.rotation.set(1.10, 0, 0);
+device.add(modelPose);
+const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false, side: THREE.DoubleSide });
+let screenMesh = null;
+let modelLoaded = false;
 
-function roundedPanel(width, height, radius, depth, material, bevel = 0.04) {
-  const x = width / 2, y = height / 2;
-  const r = Math.min(radius, x, y);
-  const shape = new THREE.Shape();
-  shape.moveTo(-x + r, -y);
-  shape.lineTo(x - r, -y);
-  shape.quadraticCurveTo(x, -y, x, -y + r);
-  shape.lineTo(x, y - r);
-  shape.quadraticCurveTo(x, y, x - r, y);
-  shape.lineTo(-x + r, y);
-  shape.quadraticCurveTo(-x, y, -x, y - r);
-  shape.lineTo(-x, -y + r);
-  shape.quadraticCurveTo(-x, -y, -x + r, -y);
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: bevel > 0,
-    bevelSegments: 4,
-    steps: 1,
-    bevelSize: bevel,
-    bevelThickness: bevel,
-    curveSegments: 10
-  });
-  geometry.center();
-  geometry.computeVertexNormals();
-  return new THREE.Mesh(geometry, material);
-}
-function addButton(parent, x, y, z, radius, material, depth = 0.065) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, depth, 28), material);
-  mesh.rotation.x = Math.PI / 2;
-  mesh.position.set(x, y, z);
-  parent.add(mesh);
-  return mesh;
-}
-function addStick(parent, x, y, z) {
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.205, 0.075, 32), new THREE.MeshStandardMaterial({ color: "#161820", roughness: 0.55, metalness: 0.22 }));
-  base.rotation.x = Math.PI / 2;
-  base.position.set(x, y, z);
-  parent.add(base);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.145, 0.07, 32), new THREE.MeshStandardMaterial({ color: "#343943", roughness: 0.38, metalness: 0.12 }));
-  cap.rotation.x = Math.PI / 2;
-  cap.position.set(x, y, z + 0.065);
-  parent.add(cap);
-  const inset = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.008, 24), new THREE.MeshStandardMaterial({ color: "#20242c", roughness: 0.4 }));
-  inset.rotation.x = Math.PI / 2;
-  inset.position.set(x, y, z + 0.105);
-  parent.add(inset);
-}
-function addDpad(parent, cx, cy, z, material) {
-  const pieces = [
-    [cx, cy + 0.16, 0.11, 0.15],
-    [cx, cy - 0.16, 0.11, 0.15],
-    [cx - 0.16, cy, 0.15, 0.11],
-    [cx + 0.16, cy, 0.15, 0.11]
-  ];
-  for (const [x, y, w, h] of pieces) {
-    const m = roundedPanel(w, h, 0.045, 0.055, material, 0.01);
-    m.position.set(x, y, z);
-    parent.add(m);
+// High-quality Nintendo Switch OLED GLB model by rtql8d (CC BY 4.0).
+const modelLoader = new GLTFLoader();
+modelLoader.setCrossOrigin("anonymous");
+modelLoader.load("https://sceneview.github.io/models/platforms/nintendo_switch_oled.glb", (gltf) => {
+  const model = gltf.scene;
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  if (!Number.isFinite(size.x) || size.x <= 0) {
+    systemStatus.textContent = "3D MODEL INVALID";
+    return;
   }
-}
-function addTextBadge(parent, text, x, y, z) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 128; canvas.height = 128;
-  const c = canvas.getContext("2d");
-  c.fillStyle = "#242833"; c.beginPath(); c.arc(64, 64, 56, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = "rgba(255,255,255,.2)"; c.lineWidth = 5; c.stroke();
-  c.fillStyle = "#f4f4f6"; c.font = "bold 58px system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, 64, 67);
-  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshBasicMaterial({ map: texture });
-  const button = new THREE.Mesh(new THREE.CircleGeometry(0.105, 32), mat);
-  button.position.set(x, y, z);
-  parent.add(button);
-}
-const shellMat = new THREE.MeshStandardMaterial({ color: "#101219", roughness: 0.32, metalness: 0.38 });
-const bezelMat = new THREE.MeshStandardMaterial({ color: "#050609", roughness: 0.2, metalness: 0.18 });
-const blueMat = new THREE.MeshStandardMaterial({ color: "#159ee5", roughness: 0.28, metalness: 0.2 });
-const redMat = new THREE.MeshStandardMaterial({ color: "#fa455b", roughness: 0.28, metalness: 0.2 });
-const buttonMat = new THREE.MeshStandardMaterial({ color: "#252a32", roughness: 0.36, metalness: 0.2 });
-const railMat = new THREE.MeshStandardMaterial({ color: "#b8c2ce", roughness: 0.25, metalness: 0.8 });
+  model.position.sub(center);
+  modelPose.scale.setScalar(6.55 / size.x);
+  modelPose.add(model);
 
-const centerBody = roundedPanel(5.95, 3.37, 0.22, 0.38, shellMat, 0.055);
-device.add(centerBody);
-const rearPanel = roundedPanel(5.68, 3.11, 0.16, 0.035, new THREE.MeshStandardMaterial({ color: "#20232a", roughness: 0.8 }), 0.025);
-rearPanel.position.z = -0.205;
-device.add(rearPanel);
+  // A separate canvas plane keeps the original GLB intact while making the display interactive.
+  screenMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(size.x * 0.76, size.z * 0.76),
+    screenMaterial
+  );
+  screenMesh.name = "Live Interactive Console Display";
+  screenMesh.rotation.x = -Math.PI / 2;
+  screenMesh.position.set(0, bounds.max.y - center.y + 0.004, 0);
+  screenMesh.renderOrder = 3;
+  modelPose.add(screenMesh);
 
-const bezel = roundedPanel(5.47, 3.07, 0.14, 0.045, bezelMat, 0.025);
-bezel.position.z = 0.205;
-device.add(bezel);
-const screenGeometry = new THREE.PlaneGeometry(5.12, 2.79);
-const screenMaterial = new THREE.MeshBasicMaterial({ map: screenTexture, toneMapped: false });
-const screenMesh = new THREE.Mesh(screenGeometry, screenMaterial);
-screenMesh.position.z = 0.238;
-device.add(screenMesh);
-
-const leftRail = roundedPanel(0.79, 3.43, 0.14, 0.43, blueMat, 0.06);
-leftRail.position.set(-3.34, 0, 0.0);
-device.add(leftRail);
-const rightRail = roundedPanel(0.79, 3.43, 0.14, 0.43, redMat, 0.06);
-rightRail.position.set(3.34, 0, 0.0);
-device.add(rightRail);
-
-const railDetails = new THREE.MeshStandardMaterial({ color: "#dce6ee", roughness: 0.23, metalness: 0.82 });
-for (const side of [-1, 1]) {
-  const railX = side * 3.34;
-  const pin = new THREE.Mesh(new THREE.BoxGeometry(0.045, 2.93, 0.06), railMat);
-  pin.position.set(railX - side * 0.34, 0, 0.245);
-  device.add(pin);
-  addStick(device, railX, 0.83, 0.275);
-}
-addDpad(device, -3.34, -0.38, 0.27, buttonMat);
-addTextBadge(device, "A", 3.34, -0.53, 0.28);
-addTextBadge(device, "B", 3.12, -0.30, 0.28);
-addTextBadge(device, "X", 3.34, -0.08, 0.28);
-addTextBadge(device, "Y", 3.56, -0.30, 0.28);
-
-addButton(device, -2.52, -0.83, 0.26, 0.075, buttonMat, 0.04);
-addButton(device, 2.52, -0.83, 0.26, 0.075, buttonMat, 0.04);
-addButton(device, -2.65, 1.47, 0.25, 0.05, buttonMat, 0.035);
-addButton(device, 2.65, 1.47, 0.25, 0.05, buttonMat, 0.035);
-addButton(device, 0, 1.47, 0.25, 0.04, railDetails, 0.035);
-
-// Front glass catches a soft, restrained highlight.
-const glass = roundedPanel(5.39, 2.99, 0.12, 0.008, new THREE.MeshPhysicalMaterial({
-  color: "#ffffff", transparent: true, opacity: 0.035, roughness: 0.13, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08
-}), 0.005);
-glass.position.z = 0.246;
-device.add(glass);
-
-// Fine speaker perforations on both sides of the screen.
-const speakerMat = new THREE.MeshStandardMaterial({ color: "#020305", roughness: 0.85 });
-for (const side of [-1, 1]) {
-  for (let i = 0; i < 7; i++) {
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), speakerMat);
-    dot.position.set(side * 2.72, -1.12 + i * 0.075, 0.245);
-    device.add(dot);
-  }
-}
-
-// A subtle floating shadow below the device.
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(4.5, 64), new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.22 }));
-shadow.rotation.x = -Math.PI / 2;
-shadow.scale.y = 0.38;
-shadow.position.set(0, -2.15, -0.65);
-scene.add(shadow);
+  modelLoaded = true;
+  const label = stage.querySelector(".scene-loading span:last-child");
+  if (label) label.textContent = "3D CONSOLE READY";
+  systemStatus.textContent = "SYSTEM OFFLINE";
+  drawScreen();
+}, undefined, (error) => {
+  console.error("Nintendo Switch GLB failed to load:", error);
+  const label = stage.querySelector(".scene-loading span:last-child");
+  if (label) label.textContent = "3D MODEL COULD NOT LOAD";
+  systemStatus.textContent = "MODEL LOAD ERROR";
+});
 
 // Screen UI and game state.
 const titles = [
@@ -217,6 +118,9 @@ let reactionTimer = null;
 let reactionBest = null;
 let selectedLauncher = 0;
 let queuedTitle = null;
+let gameScore = 0;
+let gameTargetX = 640;
+let gameTargetY = 340;
 
 function rounded(c, x, y, w, h, r, fill, stroke = null) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
@@ -285,13 +189,32 @@ function drawTitlePreview() {
   const g = ctx.createLinearGradient(0, 0, 1280, 720);
   g.addColorStop(0, game.color); g.addColorStop(1, "#10131d");
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
-  text("GAME PREVIEW", 52, 48, 16, "rgba(255,255,255,.8)", 700);
-  text(game.icon, 640, 235, 116, "#ffffff", 700, "center");
-  text(game.title, 640, 370, 43, "#ffffff", 700, "center");
-  text(game.sub, 640, 415, 17, "rgba(255,255,255,.82)", 600, "center");
-  rounded(ctx, 430, 515, 420, 75, 18, "rgba(0,0,0,.28)", "rgba(255,255,255,.35)");
-  text("A  ·  BACK TO HOME MENU", 640, 553, 19, "#ffffff", 700, "center");
-  text("FAN-MADE INTERACTIVE PREVIEW", 640, 650, 12, "rgba(255,255,255,.6)", 500, "center");
+  text("GAME PREVIEW  /  FAN-MADE EXPERIENCE", 52, 48, 16, "rgba(255,255,255,.82)", 700);
+  rounded(ctx, 40, 78, 160, 46, 12, "rgba(0,0,0,.32)", "rgba(255,255,255,.32)");
+  text("← HOME", 120, 101, 16, "#ffffff", 700, "center");
+  text(game.icon, 640, 228, 112, "#ffffff", 700, "center");
+  text(game.title, 640, 358, 42, "#ffffff", 700, "center");
+  text(game.sub, 640, 408, 17, "rgba(255,255,255,.82)", 600, "center");
+  rounded(ctx, 340, 500, 600, 100, 18, "#c7ff60", "rgba(255,255,255,.6)");
+  text("▶  START PLAYABLE MINI DEMO", 640, 550, 25, "#111723", 800, "center");
+  text("Original commercial game files are not included.", 640, 650, 13, "rgba(255,255,255,.66)", 500, "center");
+}
+function drawPlayableDemo() {
+  const game = titles[selectedTitle];
+  const g = ctx.createLinearGradient(0, 0, 1280, 720);
+  g.addColorStop(0, game.color); g.addColorStop(1, "#10131d");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
+  text("ARCADE CHALLENGE  /  " + game.title.toUpperCase(), 52, 48, 17, "#ffffff", 700);
+  rounded(ctx, 40, 78, 160, 46, 12, "rgba(0,0,0,.32)", "rgba(255,255,255,.32)");
+  text("← HOME", 120, 101, 16, "#ffffff", 700, "center");
+  rounded(ctx, 1000, 78, 230, 50, 13, "rgba(0,0,0,.35)", "rgba(255,255,255,.25)");
+  text("SCORE  " + String(gameScore).padStart(2, "0"), 1115, 103, 20, "#c7ff60", 800, "center");
+  text("TAP THE MOVING TARGET TO SCORE", 640, 168, 18, "rgba(255,255,255,.82)", 600, "center");
+  ctx.beginPath(); ctx.arc(gameTargetX, gameTargetY, 86, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.fill();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5; ctx.stroke();
+  text(game.icon, gameTargetX, gameTargetY + 4, 72, "#ffffff", 800, "center");
+  text("EACH HIT MOVES THE TARGET", 640, 640, 15, "rgba(255,255,255,.68)", 500, "center");
 }
 function drawMiniHeader(title) {
   screenBase("SWITCH ARCADE  /  " + title);
@@ -364,6 +287,7 @@ function drawScreen() {
   else if (screenMode === "boot") drawBootScreen();
   else if (screenMode === "home") drawHome();
   else if (screenMode === "title") drawTitlePreview();
+  else if (screenMode === "game") drawPlayableDemo();
   else if (screenMode === "mini" && miniType === "xo") drawXO();
   else if (screenMode === "mini" && miniType === "memory") drawMemory();
   else if (screenMode === "mini" && miniType === "reflex") drawReflex();
@@ -373,6 +297,7 @@ function loadGame(name) {
   const found = titles.findIndex(game => game.title.toLowerCase() === name.toLowerCase() || name.toLowerCase().includes(game.title.toLowerCase()) || game.title.toLowerCase().includes(name.toLowerCase()));
   selectedTitle = found >= 0 ? found : 0;
   selectedLauncher = selectedTitle;
+  gameScore = 0; gameTargetX = 640; gameTargetY = 340;
   screenMode = "title";
   drawScreen();
 }
@@ -429,23 +354,37 @@ function queueGame(name) { if (screenMode === "boot") queuedTitle = name; else l
 window.switchConsole = { turnOn, turnOff, loadGame, openMiniGame, queueGame, getState: () => screenMode };
 
 function hitScreen(u, v) {
-  const x = u * screenCanvas.width;
-  const y = (1 - v) * screenCanvas.height;
-  if (screenMode === "off") return;
-  if (screenMode === "boot") return;
+  if (!screenMesh || screenMode === "off" || screenMode === "boot") return;
+  const x = THREE.MathUtils.clamp(u, 0, 1) * screenCanvas.width;
+  const y = (1 - THREE.MathUtils.clamp(v, 0, 1)) * screenCanvas.height;
   if (screenMode === "home") {
-    if (y >= 150 && y <= 455) {
-      const col = Math.max(0, Math.min(2, Math.floor((x - 52) / 397)));
-      const row = y >= 313 ? 1 : 0;
-      const index = row * 3 + col;
-      if (x >= 52 && x <= 52 + 3 * 397) loadGame(titles[index].title);
-    } else if (y >= 515 && y <= 650) {
-      const index = Math.max(0, Math.min(2, Math.floor((x - 52) / 397)));
-      openMiniGame(miniGames[index].id);
+    for (let i = 0; i < titles.length; i++) {
+      const col = i % 3, row = Math.floor(i / 3);
+      const left = 52 + col * 397, top = 156 + row * 157;
+      if (x >= left && x <= left + 368 && y >= top && y <= top + 136) { loadGame(titles[i].title); return; }
     }
-  } else if (screenMode === "title") {
-    if (y < 95 && x < 200 || y > 490) { screenMode = "home"; drawScreen(); }
-  } else if (screenMode === "mini") {
+    for (let i = 0; i < miniGames.length; i++) {
+      const left = 52 + i * 397;
+      if (x >= left && x <= left + 368 && y >= 520 && y <= 632) { openMiniGame(miniGames[i].id); return; }
+    }
+    return;
+  }
+  if (screenMode === "title") {
+    if (x <= 220 && y <= 135) { screenMode = "home"; drawScreen(); return; }
+    if (x >= 340 && x <= 940 && y >= 500 && y <= 600) {
+      gameScore = 0; gameTargetX = 640; gameTargetY = 340; screenMode = "game"; drawScreen();
+    }
+    return;
+  }
+  if (screenMode === "game") {
+    if (x <= 220 && y <= 135) { screenMode = "home"; drawScreen(); return; }
+    const dx = x - gameTargetX, dy = y - gameTargetY;
+    if (dx * dx + dy * dy <= 112 * 112) {
+      gameScore++; gameTargetX = 150 + Math.random() * 980; gameTargetY = 235 + Math.random() * 300; drawScreen();
+    }
+    return;
+  }
+  if (screenMode === "mini") {
     if (x < 210 && y < 130) { screenMode = "home"; drawScreen(); return; }
     if (miniType === "xo") {
       const x0 = 430, y0 = 178, cell = 140;
@@ -453,10 +392,7 @@ function hitScreen(u, v) {
       const index = row * 3 + col;
       if (col >= 0 && col < 3 && row >= 0 && row < 3 && x >= x0 && y >= y0) {
         if (getWinner(miniBoard)) resetXO();
-        else if (!miniBoard[index]) {
-          miniBoard[index] = "X";
-          if (!getWinner(miniBoard)) computerXO();
-        }
+        else if (!miniBoard[index]) { miniBoard[index] = "X"; if (!getWinner(miniBoard)) computerXO(); }
         drawScreen();
       } else if (getWinner(miniBoard) && y > 590) { resetXO(); drawScreen(); }
     } else if (miniType === "memory") {
@@ -467,26 +403,19 @@ function hitScreen(u, v) {
         else if (!miniMemoryOpen.includes(index) && !miniMemoryFound.includes(index) && miniMemoryOpen.length < 2) {
           miniMemoryOpen.push(index);
           if (miniMemoryOpen.length === 2) {
-            miniMoves++;
-            const [a, b] = miniMemoryOpen;
+            miniMoves++; const [a, b] = miniMemoryOpen;
             if (miniMemoryDeck[a] === miniMemoryDeck[b]) miniMemoryFound.push(a, b);
-            else {
-              setTimeout(() => { miniMemoryOpen = []; drawScreen(); }, 650);
-            }
+            else setTimeout(() => { miniMemoryOpen = []; drawScreen(); }, 650);
           }
         }
         drawScreen();
       }
     } else if (miniType === "reflex") {
       if (reactionPhase === "idle" || reactionPhase === "result") {
-        reactionPhase = "waiting"; drawScreen();
-        clearTimeout(reactionTimer);
-        reactionTimer = setTimeout(() => {
-          reactionPhase = "ready"; reactionStart = performance.now(); drawScreen();
-        }, 1400 + Math.random() * 2400);
-      } else if (reactionPhase === "waiting") {
-        clearTimeout(reactionTimer); reactionPhase = "result"; drawScreen();
-      } else if (reactionPhase === "ready") {
+        reactionPhase = "waiting"; drawScreen(); clearTimeout(reactionTimer);
+        reactionTimer = setTimeout(() => { reactionPhase = "ready"; reactionStart = performance.now(); drawScreen(); }, 1400 + Math.random() * 2400);
+      } else if (reactionPhase === "waiting") { clearTimeout(reactionTimer); reactionPhase = "result"; drawScreen(); }
+      else if (reactionPhase === "ready") {
         const elapsed = Math.round(performance.now() - reactionStart);
         reactionBest = reactionBest === null ? elapsed : Math.min(reactionBest, elapsed);
         reactionPhase = "result"; drawScreen();
@@ -522,7 +451,7 @@ renderer.domElement.addEventListener("pointerup", event => {
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObject(screenMesh, false)[0];
+    const hit = screenMesh ? raycaster.intersectObject(screenMesh, false)[0] : null;
     if (hit?.uv) hitScreen(hit.uv.x, hit.uv.y);
   }
   pointerDown = null; lastPointer = null;
@@ -547,7 +476,7 @@ let lastTime = 0;
 function animate(time) {
   requestAnimationFrame(animate);
   const dt = Math.min((time - lastTime) / 1000, 0.05); lastTime = time;
-  if (!dragging && pointerDown === null) device.rotation.y += dt * 0.075;
+  if (!dragging && pointerDown === null && modelLoaded) device.rotation.y += dt * 0.075;
   renderer.render(scene, camera);
 }
 drawScreen();
