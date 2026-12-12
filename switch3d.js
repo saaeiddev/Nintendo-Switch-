@@ -99,7 +99,7 @@ modelLoader.load("https://raw.githubusercontent.com/chunchen0118/NEXT_ThreeJs/c8
   modelLoaded = true;
   const loadingOverlay = stage.querySelector(".scene-loading");
   if (loadingOverlay) loadingOverlay.remove();
-  systemStatus.textContent = "SYSTEM OFFLINE";
+  systemStatus.textContent = screenMode === "off" ? "SYSTEM OFFLINE" : screenMode === "boot" ? "STARTING SYSTEM" : "SYSTEM ONLINE";
   drawScreen();
 }, undefined, (error) => {
   console.error("Nintendo Switch GLB failed to load:", error);
