@@ -97,14 +97,14 @@ modelLoader.load("https://raw.githubusercontent.com/chunchen0118/NEXT_ThreeJs/c8
   modelPose.add(model);
 
   modelLoaded = true;
-  const label = stage.querySelector(".scene-loading span:last-child");
-  if (label) label.textContent = "3D CONSOLE READY";
+  const loadingOverlay = stage.querySelector(".scene-loading");
+  if (loadingOverlay) loadingOverlay.remove();
   systemStatus.textContent = "SYSTEM OFFLINE";
   drawScreen();
 }, undefined, (error) => {
   console.error("Nintendo Switch GLB failed to load:", error);
   const label = stage.querySelector(".scene-loading span:last-child");
-  if (label) label.textContent = "3D MODEL COULD NOT LOAD";
+  if (label) label.textContent = "3D MODEL COULD NOT LOAD — CHECK CONNECTION";
   systemStatus.textContent = "MODEL LOAD ERROR";
 });
 
